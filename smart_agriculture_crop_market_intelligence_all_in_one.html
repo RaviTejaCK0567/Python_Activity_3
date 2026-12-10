@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Agriculture & Crop Market Intelligence System</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for interactive agricultural & market charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            agri: {
+              50: '#f2f8f4',
+              100: '#e0efe5',
+              200: '#c2dfcc',
+              300: '#96c7a8',
+              400: '#64a97f',
+              500: '#3f8c5f',
+              600: '#2d704a',
+              700: '#24593c',
+              800: '#1f4731',
+              900: '#1a3b2a',
+              950: '#0d2117',
+            },
+            harvest: {
+              50: '#fefaf0',
+              100: '#fdf2d6',
+              200: '#fae2ac',
+              300: '#f6cc77',
+              400: '#f1b040',
+              500: '#eb951b',
+              600: '#d07411',
+              700: '#ac5411',
+              800: '#8b4215',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f5;
+      color: #1e293b;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Pipeline simulation highlight */
+    @keyframes stepPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(235, 149, 27, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(235, 149, 27, 0); }
+    }
+    .pipeline-active {
+      animation: stepPulse 1.4s infinite;
+      border-color: #eb951b !important;
+      background-color: #fefaf0 !important;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row antialiased selection:bg-agri-200 selection:text-agri-950">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none no-print"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden bg-agri-950 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md no-print">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-harvest-500 flex items-center justify-center text-agri-950 font-bold">
+        <i class="fa-solid fa-seedling text-lg"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">AgriIntel System</h1>
+        <p class="text-[11px] text-agri-300">All-in-One Browser App</p>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-agri-800 hover:bg-agri-700 text-white transition" aria-label="Open Menu">
+      <i class="fa-solid fa-bars text-lg"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-agri-950 text-slate-100 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out flex flex-col justify-between shadow-xl no-print shrink-0">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-agri-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-harvest-400 to-harvest-600 flex items-center justify-center text-agri-950 shadow-lg">
+            <i class="fa-solid fa-wheat-awn text-xl"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-base tracking-tight text-white block">AgriIntel <span class="text-harvest-400">2026</span></span>
+            <span class="text-[11px] text-agri-300 font-medium block">All-in-One Browser App</span>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="lg:hidden p-2 rounded-lg text-agri-300 hover:text-white hover:bg-agri-800">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-3 space-y-1 overflow-y-auto max-h-[calc(100vh-205px)]">
+        <p class="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-agri-400">Overview & Workflow</p>
+
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-agri-800 text-white shadow-sm">
+          <i class="fa-solid fa-chart-pie w-5 text-center text-harvest-400"></i>
+          <span>Dashboard & Overview</span>
+        </button>
+
+        <button onclick="switchTab('visualizer')" data-tab="visualizer" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all">
+          <i class="fa-solid fa-diagram-project w-5 text-center text-agri-400"></i>
+          <span>5-Step Pipeline & KPIs</span>
+        </button>
+
+        <p class="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-agri-400">Core System Modules</p>
+
+        <button onclick="switchTab('farmers')" data-tab="farmers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all">
+          <i class="fa-solid fa-tractor w-5 text-center text-agri-400"></i>
+          <span>1. Farmers, Land & Crops</span>
+        </button>
+
+        <button onclick="switchTab('weather')" data-tab="weather" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all">
+          <i class="fa-solid fa-cloud-sun-rain w-5 text-center text-agri-400"></i>
+          <span>2. Weather & Soil</span>
+        </button>
+
+        <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all">
+          <i class="fa-solid fa-square-root-variable w-5 text-center text-agri-400"></i>
+          <span>3. NumPy & Pandas</span>
+        </button>
+
+        <button onclick="switchTab('market')" data-tab="market" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all">
+          <i class="fa-solid fa-store w-5 text-center text-agri-400"></i>
+          <span>4. Inventory & Market</span>
+        </button>
+
+        <button onclick="switchTab('validation')" data-tab="validation" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all">
+          <i class="fa-solid fa-file-shield w-5 text-center text-agri-400"></i>
+          <span>5. Regex, Reports & Files</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Portability & Reset Footer -->
+    <div class="p-4 border-t border-agri-800/80 bg-agri-900/50 space-y-2.5">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-agri-300 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Single-File Portable
+        </span>
+        <span class="font-mono text-harvest-300 text-[10px]">Any Browser</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="openInBrowserTab()" class="py-2 px-2.5 rounded-xl bg-harvest-500 hover:bg-harvest-600 text-agri-950 text-xs font-bold transition flex items-center justify-center gap-1.5" title="Open in a new standalone browser tab">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Browser
+        </button>
+        <button onclick="downloadStandaloneApp()" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5" title="Download this complete website as a single portable HTML file">
+          <i class="fa-solid fa-download"></i> .HTML
+        </button>
+      </div>
+      <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-xl bg-agri-800 hover:bg-agri-700 text-agri-100 text-xs font-semibold transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-rotate-left"></i> Reset Fresh Demo Data
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Sticky Header -->
+    <div class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sticky top-0 z-30 no-print">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="module-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-agri-100 text-agri-800">Rabi / Kharif 2026</span>
+          <span class="text-xs text-slate-400 hidden sm:inline">•</span>
+          <span class="text-xs text-slate-500 hidden sm:inline">Smart Agriculture & Crop Market Intelligence System</span>
+        </div>
+        <h2 id="page-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Dashboard & Agricultural Overview</h2>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="runPipelineSimulation()" class="px-3.5 py-2 rounded-xl bg-harvest-500 hover:bg-harvest-600 text-agri-950 text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-play"></i>
+          <span>Simulate Live Workflow</span>
+        </button>
+        <button onclick="switchTab('validation')" class="px-3.5 py-2 rounded-xl bg-agri-700 hover:bg-agri-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-download"></i>
+          <span>Export 4 Formats</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content Container -->
+    <div class="p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- =================================================================== -->
+      <!-- VIEW 0: DASHBOARD & AGRICULTURAL OVERVIEW                           -->
+      <!-- =================================================================== -->
+      <section id="view-dashboard" class="tab-view space-y-6">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-r from-agri-900 via-agri-800 to-agri-900 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="max-w-3xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-harvest-300 text-xs font-semibold mb-2">
+                <i class="fa-solid fa-circle-check"></i> End-to-End Farmer Decision Support Platform
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">Smart Agriculture and Crop Market Intelligence System</h3>
+              <p class="text-xs sm:text-sm text-agri-100 mt-1.5 leading-relaxed">
+                Maintain farmer profiles, land & cultivation logs; monitor rainfall, temperature & soil health; run NumPy/Pandas statistical yield analytics; compare APMC Mandi prices with regex-validated integrity and multi-format exports (CSV, JSON, TXT, BIN).
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 shrink-0 text-xs">
+              <div class="bg-white/10 backdrop-blur-sm px-3.5 py-2.5 rounded-xl border border-white/10">
+                <span class="text-agri-300 block">Validation</span>
+                <span class="font-mono font-semibold text-white">Regex Engine ON</span>
+              </div>
+              <div class="bg-white/10 backdrop-blur-sm px-3.5 py-2.5 rounded-xl border border-white/10">
+                <span class="text-agri-300 block">Analytics</span>
+                <span class="font-mono font-semibold text-harvest-300">NumPy / Pandas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Registered Farmers</span>
+              <div class="w-9 h-9 rounded-xl bg-agri-100 text-agri-700 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <p id="dash-kpi-farmers" class="text-2xl font-extrabold text-slate-900 mt-3">0</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-shield-check mr-1"></i>100% Regex Verified</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cultivated Area</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+            <p id="dash-kpi-area" class="text-2xl font-extrabold text-slate-900 mt-3">0 Acres</p>
+            <p id="dash-kpi-area-ha" class="text-xs text-slate-500 font-medium mt-1">0.00 Hectares</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Production</span>
+              <div class="w-9 h-9 rounded-xl bg-harvest-100 text-harvest-700 flex items-center justify-center"><i class="fa-solid fa-weight-hanging"></i></div>
+            </div>
+            <p id="dash-kpi-production" class="text-2xl font-extrabold text-slate-900 mt-3">0 Qtl</p>
+            <p id="dash-kpi-production-ton" class="text-xs text-slate-500 font-medium mt-1">0.00 Metric Tonnes</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Yield</span>
+              <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></div>
+            </div>
+            <p id="dash-kpi-yield" class="text-2xl font-extrabold text-slate-900 mt-3">0.0 Qtl/Ac</p>
+            <p class="text-xs text-sky-600 font-medium mt-1">Across Kharif, Rabi & Zaid</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition sm:col-span-2 lg:col-span-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top Paying Mandi</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+            </div>
+            <p id="dash-kpi-top-mandi" class="text-lg font-extrabold text-slate-900 mt-3 truncate">-</p>
+            <p id="dash-kpi-top-price" class="text-xs text-amber-700 font-semibold mt-1">₹0 / Quintal</p>
+          </div>
+        </div>
+
+        <!-- Primary Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h4 class="font-bold text-slate-900">Crop-wise Production & Average Yield</h4>
+                <p class="text-xs text-slate-500">Total output (Quintals) vs. Yield efficiency (Quintals/Acre)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-agri-50 text-agri-700 text-xs font-semibold">Live Dataset</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="dash-chart-crop-yield"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="mb-4">
+              <h4 class="font-bold text-slate-900">Seasonal Output Share</h4>
+              <p class="text-xs text-slate-500">Kharif (Monsoon), Rabi (Winter), Zaid (Summer)</p>
+            </div>
+            <div class="relative h-60 w-full flex items-center justify-center">
+              <canvas id="dash-chart-season-share"></canvas>
+            </div>
+            <div id="dash-season-legend-summary" class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Weather vs Production Trend & Best Market Opportunities -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="mb-4">
+              <h4 class="font-bold text-slate-900">Rainfall (mm) vs. Crop Production Trend</h4>
+              <p class="text-xs text-slate-500">IMD agro-meteorological logs mapped against harvest output</p>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="dash-chart-weather-trend"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h4 class="font-bold text-slate-900">Best Market Opportunity Recommender</h4>
+                  <p class="text-xs text-slate-500">Net realization after transport logistics across APMC Mandis</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-harvest-100 text-harvest-800 text-xs font-semibold">e-NAM Live</span>
+              </div>
+              <div id="dash-opportunities" class="space-y-3 mt-4"></div>
+            </div>
+            <button onclick="switchTab('market')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+              Compare All Mandi Prices & Inventory <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 1: INTERACTIVE 5-STEP WORKFLOW VISUALIZER                      -->
+      <!-- =================================================================== -->
+      <section id="view-visualizer" class="tab-view hidden space-y-6">
+        <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">Live 5-Step System Architecture Flowchart</h3>
+              <p class="text-xs text-slate-500">Click any step below (or click <strong>Simulate Live Workflow</strong>) to trace how farm & market data flows.</p>
+            </div>
+            <span id="sim-status-pill" class="px-3 py-1 rounded-full bg-agri-50 text-agri-800 text-xs font-semibold self-start">Ready to Simulate</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-stretch">
+            <button onclick="inspectPipelineStep(1)" id="pipe-step-1" class="pipe-node text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-agri-500 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-agri-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  <i class="fa-solid fa-database text-agri-600"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900">Data Collection</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Manual Farm/Weather logs + Public Portals</p>
+              </div>
+              <span class="text-[10px] font-mono text-agri-700 font-semibold mt-3 block">Step 1 →</span>
+            </button>
+
+            <button onclick="inspectPipelineStep(2)" id="pipe-step-2" class="pipe-node text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-agri-500 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-agri-700 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  <i class="fa-solid fa-shield-check text-agri-600"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900">Regex Validation</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Blocks invalid IDs, phones & codes</p>
+              </div>
+              <span class="text-[10px] font-mono text-agri-700 font-semibold mt-3 block">Step 2 →</span>
+            </button>
+
+            <button onclick="inspectPipelineStep(3)" id="pipe-step-3" class="pipe-node text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-agri-500 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-agri-700 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  <i class="fa-solid fa-layer-group text-agri-600"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900">Smart Storage</h4>
+                <p class="text-[11px] text-slate-500 mt-1">HashMap stock + Priority Queue Mandis</p>
+              </div>
+              <span class="text-[10px] font-mono text-agri-700 font-semibold mt-3 block">Step 3 →</span>
+            </button>
+
+            <button onclick="inspectPipelineStep(4)" id="pipe-step-4" class="pipe-node text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-agri-500 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-agri-700 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  <i class="fa-solid fa-chart-line text-agri-600"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900">NumPy & Pandas</h4>
+                <p class="text-[11px] text-slate-500 mt-1">Yield math, GroupBy & weather trends</p>
+              </div>
+              <span class="text-[10px] font-mono text-agri-700 font-semibold mt-3 block">Step 4 →</span>
+            </button>
+
+            <button onclick="inspectPipelineStep(5)" id="pipe-step-5" class="pipe-node text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-agri-500 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="w-7 h-7 rounded-lg bg-agri-700 text-white text-xs font-bold flex items-center justify-center">5</span>
+                  <i class="fa-solid fa-file-export text-agri-600"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900">Reports & Export</h4>
+                <p class="text-[11px] text-slate-500 mt-1">3 Reports + CSV, JSON, TXT, BIN</p>
+              </div>
+              <span class="text-[10px] font-mono text-emerald-700 font-semibold mt-3 block">Output ✓</span>
+            </button>
+          </div>
+
+          <div class="mt-4 bg-slate-950 text-slate-200 rounded-xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-mono font-bold text-harvest-400 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                LIVE PIPELINE EXECUTION TRACE
+              </span>
+              <span id="pipe-trace-step" class="text-[11px] font-mono text-slate-400">STEP 1 / 5</span>
+            </div>
+            <p id="pipe-trace-output" class="text-xs font-mono text-emerald-300 leading-relaxed">
+              Click any workflow box above or press "Simulate Live Workflow" to watch data move through all 5 stages.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Registered Farmers</span>
+            <p id="kpi-farmers" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+            <span class="text-[11px] text-emerald-600 font-medium">Regex Verified</span>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Cultivated Land</span>
+            <p id="kpi-acres" class="text-2xl font-extrabold text-slate-900 mt-1">0 Ac</p>
+            <span class="text-[11px] text-slate-500">Kharif, Rabi & Zaid</span>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Total Harvest</span>
+            <p id="kpi-prod" class="text-2xl font-extrabold text-slate-900 mt-1">0 Qtl</p>
+            <span class="text-[11px] text-slate-500">Across All Crops</span>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <span class="text-[11px] font-bold uppercase text-slate-500">Average Yield</span>
+            <p id="kpi-yield" class="text-2xl font-extrabold text-agri-700 mt-1">0.0 Qtl/Ac</p>
+            <span class="text-[11px] text-harvest-700 font-semibold">Live Computation</span>
+          </div>
+        </div>
+
+        <!-- Overview Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+            <h4 class="font-bold text-slate-900 text-sm">Crop-wise Production (Qtl) & Yield (Qtl/Acre)</h4>
+            <p class="text-xs text-slate-500 mb-3">Updates instantly whenever you add a new farmer record</p>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-overview-crop"></canvas>
+            </div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h4 class="font-bold text-slate-900 text-sm">Seasonal Output Distribution</h4>
+            <p class="text-xs text-slate-500 mb-3">Kharif vs. Rabi vs. Zaid</p>
+            <div class="relative h-64 w-full">
+              <canvas id="chart-overview-season"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 2: FARMERS, LAND & CROPS                                       -->
+      <!-- =================================================================== -->
+      <section id="view-farmers" class="tab-view hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Add Farmer Profile, Land & Crop Record</h3>
+              <p class="text-xs text-slate-500">Protected by live Regex validation for Farmer ID, Indian Mobile, and Crop Code.</p>
+            </div>
+            <button type="button" onclick="autofillFarmer()" class="px-3.5 py-2 rounded-xl bg-agri-50 hover:bg-agri-100 text-agri-800 text-xs font-bold transition self-start">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto-Fill Valid Sample
+            </button>
+          </div>
+
+          <form id="farmer-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Farmer ID *</label>
+              <input type="text" id="f-id" placeholder="FRM-2026-007" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Farmer Name *</label>
+              <input type="text" id="f-name" placeholder="Prakash Hegde" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+              <input type="text" id="f-phone" placeholder="9845098765" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Village & District *</label>
+              <input type="text" id="f-village" placeholder="Mulbagal, Karnataka" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Land Survey No. *</label>
+              <input type="text" id="f-survey" placeholder="SRV-118/2A" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Farm Area (Acres) *</label>
+              <input type="number" step="0.1" min="0.5" id="f-area" placeholder="4.5" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Soil Type *</label>
+              <select id="f-soil" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Red Loamy">Red Loamy</option>
+                <option value="Alluvial">Alluvial</option>
+                <option value="Black Cotton">Black Cotton</option>
+                <option value="Laterite">Laterite</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Crop Code *</label>
+              <input type="text" id="f-crop-code" placeholder="CRP-KRF-107" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Crop Name *</label>
+              <select id="f-crop-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Paddy (Sona Masoori)">Paddy (Sona Masoori)</option>
+                <option value="Ragi (Finger Millet)">Ragi (Finger Millet)</option>
+                <option value="Wheat (Sharbati)">Wheat (Sharbati)</option>
+                <option value="Onion (Red Nasik)">Onion (Red Nasik)</option>
+                <option value="Tomato (Hybrid)">Tomato (Hybrid)</option>
+                <option value="Tur Dal (Pigeon Pea)">Tur Dal (Pigeon Pea)</option>
+                <option value="Maize (Hybrid)">Maize (Hybrid)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Season *</label>
+              <select id="f-season" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="Kharif">Kharif (Monsoon)</option>
+                <option value="Rabi">Rabi (Winter)</option>
+                <option value="Zaid">Zaid (Summer)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Harvest Output (Qtl) *</label>
+              <input type="number" step="1" min="1" id="f-prod" placeholder="115" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-agri-500 focus:outline-none" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-agri-700 hover:bg-agri-800 text-white text-sm font-bold shadow-sm transition">
+                <i class="fa-solid fa-plus-circle mr-1"></i> Validate & Save
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Farmers Directory Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h4 class="font-bold text-slate-900">Verified Farmers, Land & Cultivation Records</h4>
+            <input type="text" id="farmer-search" onkeyup="renderFarmersTable()" placeholder="Filter by farmer, crop, or village..."
+              class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-agri-500" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-4">Farmer ID & Name</th>
+                  <th class="py-3 px-4">Phone & Village</th>
+                  <th class="py-3 px-4">Land & Soil</th>
+                  <th class="py-3 px-4">Crop & Season</th>
+                  <th class="py-3 px-4 text-right">Output & Yield</th>
+                  <th class="py-3 px-4 text-center">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="farmers-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 3: WEATHER & SOIL MONITORING                                   -->
+      <!-- =================================================================== -->
+      <section id="view-weather" class="tab-view hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="text-lg font-bold text-slate-900">Record Weather & Soil Health</h3>
+            <p class="text-xs text-slate-500 mb-4">Log rainfall (mm), temperature (°C), Soil pH, moisture (%), and N:P:K nutrients.</p>
+
+            <form id="weather-form" class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Month</label>
+                  <input type="text" id="w-month" placeholder="Jan 2027" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Season</label>
+                  <select id="w-season" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="Kharif">Kharif</option>
+                    <option value="Rabi" selected>Rabi</option>
+                    <option value="Zaid">Zaid</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Rainfall (mm)</label>
+                  <input type="number" step="0.1" id="w-rain" placeholder="25.0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Avg Temp (°C)</label>
+                  <input type="number" step="0.1" id="w-temp" placeholder="22.4" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Soil pH</label>
+                  <input type="number" step="0.1" min="4" max="9" id="w-ph" placeholder="6.8" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Moisture %</label>
+                  <input type="number" id="w-moist" placeholder="45" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">N:P:K</label>
+                  <input type="text" id="w-npk" placeholder="120:60:40" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Crop</label>
+                  <input type="text" id="w-crop" placeholder="Wheat (Sharbati)" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Output (Qtl)</label>
+                  <input type="number" id="w-prod" placeholder="160" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-agri-700 hover:bg-agri-800 text-white text-sm font-bold transition">
+                <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Log Environmental Reading
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Rainfall, Temperature & Harvest Output Monitor</h3>
+              <p class="text-xs text-slate-500 mb-4">Visualizing how monsoon rain and temperature relate to crop production</p>
+              <div class="relative h-64 w-full">
+                <canvas id="chart-weather-monitor"></canvas>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 text-center">
+              <div class="bg-sky-50 p-3 rounded-xl">
+                <span class="text-[11px] font-semibold text-sky-700 block">Avg Rainfall</span>
+                <span id="w-stat-rain" class="text-base font-extrabold text-sky-950">0 mm</span>
+              </div>
+              <div class="bg-amber-50 p-3 rounded-xl">
+                <span class="text-[11px] font-semibold text-amber-700 block">Avg Temp</span>
+                <span id="w-stat-temp" class="text-base font-extrabold text-amber-950">0 °C</span>
+              </div>
+              <div class="bg-emerald-50 p-3 rounded-xl">
+                <span class="text-[11px] font-semibold text-emerald-700 block">Avg Soil pH</span>
+                <span id="w-stat-ph" class="text-base font-extrabold text-emerald-950">0.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100">
+            <h4 class="font-bold text-slate-900">Recorded Weather, Soil Health & Harvest Log</h4>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-4">Month & Season</th>
+                  <th class="py-3 px-4">Rainfall</th>
+                  <th class="py-3 px-4">Temp</th>
+                  <th class="py-3 px-4">Soil pH & Moisture</th>
+                  <th class="py-3 px-4">N:P:K (kg/ha)</th>
+                  <th class="py-3 px-4">Crop</th>
+                  <th class="py-3 px-4 text-right">Output (Qtl)</th>
+                </tr>
+              </thead>
+              <tbody id="weather-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 4: NUMPY & PANDAS ANALYTICS                                    -->
+      <!-- =================================================================== -->
+      <section id="view-analytics" class="tab-view hidden space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-mono font-bold">import numpy as np • import pandas as pd</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-1">Yield Metrics, Pandas GroupBy & Weather Correlation</h3>
+              <p class="text-xs text-slate-500">Live vectorized computation mirroring Python NumPy arrays and Pandas DataFrames.</p>
+            </div>
+            <button onclick="togglePythonDrawer()" id="py-toggle-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-mono font-semibold transition flex items-center gap-2 self-start">
+              <i class="fa-brands fa-python text-harvest-400"></i>
+              <span>View Python Code</span>
+            </button>
+          </div>
+
+          <div id="py-code-drawer" class="hidden mb-6 bg-slate-950 text-emerald-300 p-4 rounded-2xl border border-slate-800 overflow-x-auto">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono text-harvest-400 font-bold">agri_analytics.py</span>
+              <button onclick="copyPythonSnippet()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono">
+                <i class="fa-regular fa-copy mr-1"></i> Copy Code
+              </button>
+            </div>
+            <pre id="py-code-text" class="text-xs font-mono leading-relaxed">import numpy as np
+import pandas as pd
+
+df = pd.DataFrame(farmer_records)
+df['yield_per_acre'] = np.round(df['production_qtl'] / df['area_acres'], 2)
+
+# NumPy Descriptive Statistics
+y = df['yield_per_acre'].to_numpy()
+print("Mean:", np.mean(y), "Median:", np.median(y), "Std:", np.std(y, ddof=1))
+
+# Pandas GroupBy Crop & Season
+crop_summary = df.groupby('crop_name').agg(
+    total_area=('area_acres', 'sum'),
+    total_prod=('production_qtl', 'sum'),
+    avg_yield=('yield_per_acre', 'mean')
+)
+
+# Weather-to-Production Correlation Matrix
+corr = df_weather[['rainfall', 'temp', 'soil_ph', 'production_qtl']].corr()</pre>
+          </div>
+
+          <div id="numpy-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-slate-800">df.groupby('crop_name').agg(...)</span>
+                <span class="text-[11px] text-slate-500">Pandas Table</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs font-mono">
+                  <thead>
+                    <tr class="bg-slate-100 border-b border-slate-200 text-slate-600">
+                      <th class="py-2.5 px-3">crop_name</th>
+                      <th class="py-2.5 px-3 text-right">acres</th>
+                      <th class="py-2.5 px-3 text-right">qtl</th>
+                      <th class="py-2.5 px-3 text-right">yield/ac</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pandas-groupby-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-xs font-mono font-bold text-slate-800">df_weather.corr(method='pearson')</span>
+                <span class="text-[11px] text-slate-500">Heatmap (-1 to +1)</span>
+              </div>
+              <div class="p-4 overflow-x-auto">
+                <table id="corr-matrix-table" class="w-full text-center border-collapse font-mono text-xs"></table>
+                <p id="corr-insight-box" class="mt-3 text-xs text-slate-700 bg-agri-50 p-3 rounded-xl border border-agri-100"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 5: INVENTORY, MARKET INTELLIGENCE & PUBLIC FEEDS               -->
+      <!-- =================================================================== -->
+      <section id="view-market" class="tab-view hidden space-y-6">
+        <!-- O(1) HashMap Lookup Bar -->
+        <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="max-w-xl">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-harvest-400">Live Data Structure Visualizer</span>
+            <h3 class="text-base sm:text-lg font-bold mt-0.5">O(1) HashMap Inventory Lookup + Priority Queue Mandi Ranker</h3>
+            <p class="text-xs text-slate-300 mt-1">Select any Crop Code to perform an instant <code class="text-emerald-300 font-mono">O(1)</code> warehouse lookup and view the #1 ranked APMC Mandi after transport costs.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+            <select id="hashmap-lookup-select" onchange="runHashMapLookup()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono text-harvest-300 focus:outline-none"></select>
+            <div id="hashmap-lookup-result" class="px-4 py-2 rounded-xl bg-emerald-950/90 border border-emerald-700/70 text-xs font-mono text-emerald-200">Select a key</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Add Market Rate Form -->
+          <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+            <h4 class="font-bold text-slate-900">Add APMC Mandi Rate</h4>
+            <p class="text-xs text-slate-500 mb-3">Net Price = Modal Price − Transport Cost</p>
+            <form id="mandi-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mandi Code (Regex Verified)</label>
+                <input type="text" id="m-code" placeholder="MND-KA-109" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Mandi Name</label>
+                <input type="text" id="m-name" placeholder="Kolar APMC Market" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Crop Commodity</label>
+                <select id="m-crop" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="Paddy (Sona Masoori)">Paddy (Sona Masoori)</option>
+                  <option value="Ragi (Finger Millet)">Ragi (Finger Millet)</option>
+                  <option value="Wheat (Sharbati)">Wheat (Sharbati)</option>
+                  <option value="Onion (Red Nasik)">Onion (Red Nasik)</option>
+                  <option value="Tomato (Hybrid)">Tomato (Hybrid)</option>
+                  <option value="Tur Dal (Pigeon Pea)">Tur Dal (Pigeon Pea)</option>
+                  <option value="Maize (Hybrid)">Maize (Hybrid)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Modal (₹/Qtl)</label>
+                  <input type="number" id="m-price" placeholder="3400" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Transport (₹)</label>
+                  <input type="number" id="m-trans" placeholder="120" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-harvest-600 hover:bg-harvest-700 text-white text-sm font-bold transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add & Re-Rank Mandis
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Warehouse Inventory + Ranked Mandis -->
+          <div class="lg:col-span-8 space-y-6">
+            <!-- Warehouse Inventory Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h4 class="font-bold text-slate-900">Warehouse & Cold-Storage Crop Inventory</h4>
+                  <p class="text-xs text-slate-500">Live stock levels mapped to best available APMC Mandi realization</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-agri-50 text-agri-700 text-xs font-mono font-semibold">HashMap Store</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-3 px-4">Crop Commodity</th>
+                      <th class="py-3 px-4">Storage Facility</th>
+                      <th class="py-3 px-4 text-right">Stock</th>
+                      <th class="py-3 px-4">Best Mandi</th>
+                      <th class="py-3 px-4 text-right">Est. Net Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inventory-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Ranked Mandi Prices Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-slate-900">APMC Mandi Priority Queue (Sorted by Net Profit)</h4>
+                  <p class="text-xs text-slate-500">Top-ranked market for each commodity is automatically tagged <strong>BEST SELL</strong></p>
+                </div>
+                <select id="mandi-filter" onchange="renderMarketView()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white font-semibold">
+                  <option value="ALL">All Commodities</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-3 px-4">Mandi Code & Name</th>
+                      <th class="py-3 px-4">Crop</th>
+                      <th class="py-3 px-4 text-right">Modal</th>
+                      <th class="py-3 px-4 text-right">Transport</th>
+                      <th class="py-3 px-4 text-right">Net Price</th>
+                      <th class="py-3 px-4 text-center">Tag</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mandi-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Permitted Public Web Portals Extractor -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-shield-halved mr-1"></i>robots.txt Compliant Public Feeds</span>
+              <h4 class="font-bold text-slate-900 text-base mt-1">Permitted Public Portal Extractor (Agmarknet, IMD, ICAR)</h4>
+            </div>
+            <button onclick="fetchLivePortalFeed()" class="px-4 py-2 rounded-xl bg-agri-700 hover:bg-agri-800 text-white text-xs font-bold transition self-start">
+              <i class="fa-solid fa-rotate mr-1"></i> Fetch Fresh Feed
+            </button>
+          </div>
+          <div id="portal-feeds-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW 6: REGEX, REPORTS & 4-FORMAT FILE HANDLING                     -->
+      <!-- =================================================================== -->
+      <section id="view-validation" class="tab-view hidden space-y-6">
+        <!-- Live Regex Validation Sandbox -->
+        <div class="bg-slate-900 text-slate-100 p-6 rounded-2xl shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-harvest-400">Data Integrity Engine</span>
+              <h3 class="text-lg font-bold text-white">Interactive Regex Validation Tester</h3>
+            </div>
+            <span class="text-xs font-mono text-agri-300">Try typing valid & invalid codes live!</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Select Pattern Rule</label>
+              <select id="rx-select" onchange="testRegexLive()" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-mono text-white">
+                <option value="farmerId">Farmer ID: ^FRM-\d{4}-\d{3}$</option>
+                <option value="phone">Indian Mobile: ^(\+91[\-\s]?)?[6-9]\d{9}$</option>
+                <option value="cropCode">Crop Code: ^CRP-(KRF|RBI|ZID)-\d{3}$</option>
+                <option value="marketCode">Mandi Code: ^MND-[A-Z]{2}-\d{3}$</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Test Input String</label>
+              <input type="text" id="rx-input" oninput="testRegexLive()" value="FRM-2026-001"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-mono text-harvest-300 focus:outline-none focus:ring-2 focus:ring-harvest-400" />
+            </div>
+            <div id="rx-result" class="px-4 py-2.5 rounded-xl border text-xs font-mono font-bold flex items-center justify-between"></div>
+          </div>
+        </div>
+
+        <!-- 3 Multi-Dimensional Reports -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Auto-Generated Analytical Reports</h3>
+              <p class="text-xs text-slate-500">Switch between Crop-wise, Season-wise, and Market-wise summaries.</p>
+            </div>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition no-print self-start">
+              <i class="fa-solid fa-print mr-1"></i> Print / Save PDF
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-4 no-print">
+            <button onclick="setReportTab('crop')" id="rtab-crop" class="rtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-agri-700 text-white transition">1. Crop-wise Report</button>
+            <button onclick="setReportTab('season')" id="rtab-season" class="rtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">2. Season-wise Report</button>
+            <button onclick="setReportTab('market')" id="rtab-market" class="rtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">3. Market-wise Report</button>
+          </div>
+
+          <div id="report-display" class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40 p-4"></div>
+        </div>
+
+        <!-- 4-Format File Handling & Export Center -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900">4-Format Record Storage & Live File Inspector</h3>
+          <p class="text-xs text-slate-500 mb-5">Preview and download real files directly in your browser on any system.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <span class="font-bold text-sm text-emerald-800 block"><i class="fa-solid fa-file-csv mr-1.5"></i>CSV (.csv)</span>
+                <p class="text-[11px] text-slate-500 mt-1">Excel & Pandas table format.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="previewFormat('csv')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">Preview</button>
+                <button onclick="downloadFormat('csv')" class="flex-1 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800">Download</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <span class="font-bold text-sm text-amber-800 block"><i class="fa-solid fa-file-code mr-1.5"></i>JSON (.json)</span>
+                <p class="text-[11px] text-slate-500 mt-1">Structured web & API dataset.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="previewFormat('json')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">Preview</button>
+                <button onclick="downloadFormat('json')" class="flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700">Download</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <span class="font-bold text-sm text-sky-800 block"><i class="fa-solid fa-file-lines mr-1.5"></i>Text (.txt)</span>
+                <p class="text-[11px] text-slate-500 mt-1">Human-readable ledger summary.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="previewFormat('txt')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">Preview</button>
+                <button onclick="downloadFormat('txt')" class="flex-1 py-1.5 rounded-lg bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800">Download</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-3">
+              <div>
+                <span class="font-bold text-sm text-purple-800 block"><i class="fa-solid fa-microchip mr-1.5"></i>Binary (.bin)</span>
+                <p class="text-[11px] text-slate-500 mt-1">Compact byte backup + Hex view.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="previewFormat('bin')" class="flex-1 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold hover:bg-slate-100">Hex View</button>
+                <button onclick="downloadFormat('bin')" class="flex-1 py-1.5 rounded-lg bg-purple-700 text-white text-xs font-semibold hover:bg-purple-800">Download</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- File Inspector Console -->
+          <div class="bg-slate-950 text-slate-200 rounded-xl p-4 border border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <span id="file-preview-title" class="text-xs font-mono font-bold text-harvest-400">LIVE FILE INSPECTOR — JSON</span>
+              <span id="file-preview-size" class="text-[11px] font-mono text-slate-400">0 Bytes</span>
+            </div>
+            <pre id="file-preview-body" class="text-xs font-mono text-slate-300 max-h-72 overflow-auto leading-relaxed whitespace-pre-wrap"></pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. REGEX VALIDATION RULES
+    // =========================================================================
+    const REGEX = {
+      farmerId: /^FRM-\d{4}-\d{3}$/,
+      phone: /^(\+91[\-\s]?)?[6-9]\d{9}$/,
+      cropCode: /^CRP-(KRF|RBI|ZID)-\d{3}$/,
+      marketCode: /^MND-[A-Z]{2}-\d{3}$/,
+      name: /^[A-Za-z\s\.]{3,50}$/
+    };
+
+    // =========================================================================
+    // 2. DEFAULT PORTABLE DATASET (6 FARMERS, 29 ACRES, 1,025 QUINTALS)
+    // =========================================================================
+    const STORE_KEY = 'smart_agri_all_in_one_v1';
+
+    const DEFAULT_DATA = {
+      farmers: [
+        { farmerId: 'FRM-2026-001', farmerName: 'Ramesh Gowda', phone: '9845123401', village: 'Mandya, Karnataka', surveyNo: 'SRV-104/2A', areaAcres: 5.0, soilType: 'Alluvial', cropCode: 'CRP-KRF-101', cropName: 'Paddy (Sona Masoori)', season: 'Kharif', productionQtl: 135 },
+        { farmerId: 'FRM-2026-002', farmerName: 'Lakshmi Narayana', phone: '9900456712', village: 'Tumakuru, Karnataka', surveyNo: 'SRV-78/1', areaAcres: 4.0, soilType: 'Red Loamy', cropCode: 'CRP-KRF-102', cropName: 'Ragi (Finger Millet)', season: 'Kharif', productionQtl: 68 },
+        { farmerId: 'FRM-2026-003', farmerName: 'Suresh Kulkarni', phone: '9448120987', village: 'Dharwad, Karnataka', surveyNo: 'SRV-219/B', areaAcres: 6.5, soilType: 'Black Cotton', cropCode: 'CRP-RBI-201', cropName: 'Wheat (Sharbati)', season: 'Rabi', productionQtl: 143 },
+        { farmerId: 'FRM-2026-004', farmerName: 'Anitha Deshmukh', phone: '9822345619', village: 'Nashik, Maharashtra', surveyNo: 'SRV-55/3', areaAcres: 3.5, soilType: 'Black Cotton', cropCode: 'CRP-RBI-202', cropName: 'Onion (Red Nasik)', season: 'Rabi', productionQtl: 280 },
+        { farmerId: 'FRM-2026-005', farmerName: 'Manjunath Reddy', phone: '9740112233', village: 'Kolar, Karnataka', surveyNo: 'SRV-312/4', areaAcres: 3.0, soilType: 'Red Loamy', cropCode: 'CRP-ZID-301', cropName: 'Tomato (Hybrid)', season: 'Zaid', productionQtl: 315 },
+        { farmerId: 'FRM-2026-006', farmerName: 'Mallikarjun Patil', phone: '9480556677', village: 'Kalaburagi, Karnataka', surveyNo: 'SRV-89/2', areaAcres: 7.0, soilType: 'Black Cotton', cropCode: 'CRP-KRF-103', cropName: 'Tur Dal (Pigeon Pea)', season: 'Kharif', productionQtl: 84 }
+      ],
+      weather: [
+        { month: 'Jun 2026', season: 'Kharif', rainfall: 168.4, temp: 27.2, ph: 6.7, moisture: 58, npk: '120:60:40', crop: 'Paddy (Sona Masoori)', productionQtl: 135 },
+        { month: 'Jul 2026', season: 'Kharif', rainfall: 242.0, temp: 25.8, ph: 6.5, moisture: 68, npk: '100:50:40', crop: 'Ragi (Finger Millet)', productionQtl: 68 },
+        { month: 'Aug 2026', season: 'Kharif', rainfall: 195.5, temp: 26.1, ph: 7.1, moisture: 62, npk: '90:45:30', crop: 'Tur Dal (Pigeon Pea)', productionQtl: 84 },
+        { month: 'Nov 2026', season: 'Rabi', rainfall: 42.0, temp: 23.4, ph: 7.2, moisture: 45, npk: '130:65:45', crop: 'Wheat (Sharbati)', productionQtl: 143 },
+        { month: 'Dec 2026', season: 'Rabi', rainfall: 18.5, temp: 21.8, ph: 7.0, moisture: 41, npk: '110:55:50', crop: 'Onion (Red Nasik)', productionQtl: 280 },
+        { month: 'Apr 2026', season: 'Zaid', rainfall: 35.0, temp: 31.5, ph: 6.6, moisture: 38, npk: '140:70:60', crop: 'Tomato (Hybrid)', productionQtl: 315 }
+      ],
+      inventory: [
+        { cropCode: 'CRP-KRF-101', cropName: 'Paddy (Sona Masoori)', warehouse: 'Mandya Central Warehouse', stockQtl: 110, status: 'Optimal Moisture (12%)' },
+        { cropCode: 'CRP-KRF-102', cropName: 'Ragi (Finger Millet)', warehouse: 'Tumakuru Rural Silo', stockQtl: 55, status: 'Ready for Dispatch' },
+        { cropCode: 'CRP-RBI-201', cropName: 'Wheat (Sharbati)', warehouse: 'Dharwad FCI Godown', stockQtl: 120, status: 'Graded A-Grade' },
+        { cropCode: 'CRP-RBI-202', cropName: 'Onion (Red Nasik)', warehouse: 'Lasalgaon Storage Chawl', stockQtl: 230, status: 'Cured & Ventilated' },
+        { cropCode: 'CRP-ZID-301', cropName: 'Tomato (Hybrid)', warehouse: 'Kolar Cold Storage #1', stockQtl: 180, status: 'Cold Chain 10°C' },
+        { cropCode: 'CRP-KRF-103', cropName: 'Tur Dal (Pigeon Pea)', warehouse: 'Kalaburagi Dal Store', stockQtl: 72, status: 'Cleaned & Bagged' }
+      ],
+      mandis: [
+        { mandiCode: 'MND-KA-101', mandiName: 'Bengaluru APMC', cropName: 'Paddy (Sona Masoori)', modalPrice: 3420, transportCost: 160 },
+        { mandiCode: 'MND-KA-102', mandiName: 'Mysuru APMC', cropName: 'Paddy (Sona Masoori)', modalPrice: 3280, transportCost: 90 },
+        { mandiCode: 'MND-KA-103', mandiName: 'Tumakuru APMC', cropName: 'Ragi (Finger Millet)', modalPrice: 3890, transportCost: 75 },
+        { mandiCode: 'MND-KA-101', mandiName: 'Bengaluru APMC', cropName: 'Ragi (Finger Millet)', modalPrice: 4050, transportCost: 140 },
+        { mandiCode: 'MND-KA-104', mandiName: 'Hubballi APMC', cropName: 'Wheat (Sharbati)', modalPrice: 3150, transportCost: 85 },
+        { mandiCode: 'MND-MH-201', mandiName: 'Pune APMC', cropName: 'Wheat (Sharbati)', modalPrice: 3340, transportCost: 210 },
+        { mandiCode: 'MND-MH-202', mandiName: 'Lasalgaon APMC', cropName: 'Onion (Red Nasik)', modalPrice: 2450, transportCost: 60 },
+        { mandiCode: 'MND-DL-301', mandiName: 'Azadpur Mandi', cropName: 'Onion (Red Nasik)', modalPrice: 2890, transportCost: 420 },
+        { mandiCode: 'MND-KA-105', mandiName: 'Kolar APMC', cropName: 'Tomato (Hybrid)', modalPrice: 2150, transportCost: 50 },
+        { mandiCode: 'MND-KA-101', mandiName: 'Bengaluru APMC', cropName: 'Tomato (Hybrid)', modalPrice: 2380, transportCost: 110 },
+        { mandiCode: 'MND-KA-106', mandiName: 'Kalaburagi APMC', cropName: 'Tur Dal (Pigeon Pea)', modalPrice: 7450, transportCost: 80 },
+        { mandiCode: 'MND-MH-203', mandiName: 'Solapur APMC', cropName: 'Tur Dal (Pigeon Pea)', modalPrice: 7620, transportCost: 170 }
+      ],
+      feeds: [
+        { source: 'Agmarknet / e-NAM', category: 'Market Price', title: 'Bengaluru APMC — Paddy (Sona Masoori) Live Rate', detail: 'Modal: ₹3,480/Qtl | Arrival: 1,420 Qtl', imported: false, payload: { mandiCode: 'MND-KA-101', mandiName: 'Bengaluru APMC', cropName: 'Paddy (Sona Masoori)', modalPrice: 3480, transportCost: 160 } },
+        { source: 'IMD Agromet', category: 'Weather Update', title: 'South Interior Karnataka — Clear Rabi Forecast', detail: 'Rain: 14.0 mm | Temp: 22.5°C | Ideal for grain filling', imported: false, payload: { month: 'Jan 2027', season: 'Rabi', rainfall: 14.0, temp: 22.5, ph: 6.9, moisture: 43, npk: '120:60:40', crop: 'Wheat (Sharbati)', productionQtl: 155 } },
+        { source: 'ICAR Farmer Portal', category: 'Crop Advisory', title: 'Integrated Pest Management for Rabi Onion & Tomato', detail: 'Use Neem Seed Kernel Extract (5%) and pheromone traps to prevent thrips.', imported: false, payload: null }
+      ]
+    };
+
+    let state = loadState();
+    let charts = {};
+    let activeReport = 'crop';
+    let simTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      refreshAllViews();
+      showToast('Demo Reset Complete', 'Restored clean 6-farmer sample dataset.', 'info');
+    }
+
+    // =========================================================================
+    // 3. TOAST NOTIFICATIONS (NO alert/confirm)
+    // =========================================================================
+    function showToast(title, msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const styles = {
+        success: 'bg-emerald-950 border-emerald-700 text-emerald-100',
+        error: 'bg-rose-950 border-rose-700 text-rose-100',
+        info: 'bg-slate-900 border-slate-700 text-slate-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-triangle-exclamation text-rose-400',
+        info: 'fa-circle-info text-harvest-400'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-lg flex items-start gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} mt-0.5"></i><div><p class="text-xs font-bold">${title}</p><p class="text-[11px] opacity-90 mt-0.5">${msg}</p></div>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(16px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & HEADER CONTEXT
+    // =========================================================================
+    const TAB_META = {
+      dashboard: { title: 'Dashboard & Agricultural Overview', badge: 'Rabi / Kharif 2026' },
+      visualizer: { title: 'Interactive 5-Step System Visualizer & Overview', badge: 'System Workflow' },
+      farmers: { title: '1. Farmer Profiles, Land & Crop Management', badge: 'Module 1' },
+      weather: { title: '2. Weather, Soil Health & Production Monitoring', badge: 'Module 2' },
+      analytics: { title: '3. NumPy & Pandas Statistical Analytics', badge: 'Module 3' },
+      market: { title: '4. Inventory Data Structures & Market Intelligence', badge: 'Module 4' },
+      validation: { title: '5. Regex Validation, Reports & 4-Format File Handling', badge: 'Module 5' }
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-agri-800 text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all';
+        const icon = btn.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('text-harvest-400', active);
+          icon.classList.toggle('text-agri-400', !active);
+        }
+      });
+
+      const meta = TAB_META[tabId] || TAB_META.dashboard;
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('module-badge').textContent = meta.badge;
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'visualizer') renderOverview();
+      if (tabId === 'farmers') renderFarmersTable();
+      if (tabId === 'weather') renderWeatherView();
+      if (tabId === 'analytics') renderAnalyticsView();
+      if (tabId === 'market') renderMarketView();
+      if (tabId === 'validation') { testRegexLive(); renderReportView(); previewFormat('json'); }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('sidebar').classList.remove('-translate-x-full'));
+    document.getElementById('close-sidebar-btn').addEventListener('click', () => document.getElementById('sidebar').classList.add('-translate-x-full'));
+
+    // =========================================================================
+    // 5. INTERACTIVE 5-STEP PIPELINE VISUALIZER
+    // =========================================================================
+    const PIPELINE_STEPS = {
+      1: {
+        label: 'STEP 1 / 5 — DATA COLLECTION',
+        text: '[INGEST] Received manual farm entry (FRM-2026-001: Ramesh Gowda, Paddy, 5.0 Acres, 135 Qtl) + synced live rates from Agmarknet & IMD Agromet.'
+      },
+      2: {
+        label: 'STEP 2 / 5 — REGEX VALIDATION',
+        text: '[REGEX PASS] FRM-2026-001 ✓ | Mobile 9845123401 ✓ | Crop Code CRP-KRF-101 ✓ | Mandi MND-KA-101 ✓ — Zero malformed records.'
+      },
+      3: {
+        label: 'STEP 3 / 5 — SMART DATA STRUCTURES',
+        text: '[DATA STRUCT] Indexed CRP-KRF-101 -> 110 Qtl in O(1) HashMap. Ranked APMC Mandis in Priority Queue: #1 Bengaluru APMC (Net ₹3,260/Qtl).'
+      },
+      4: {
+        label: 'STEP 4 / 5 — NUMPY & PANDAS ANALYTICS',
+        text: '[ANALYTICS] Yield = 135 / 5.0 = 27.0 Qtl/Acre. Grouped Kharif vs Rabi vs Zaid totals and computed Pearson weather correlation.'
+      },
+      5: {
+        label: 'STEP 5 / 5 — REPORTS & 4-FORMAT EXPORT',
+        text: '[EXPORT READY] Generated Crop-wise, Season-wise & Market-wise reports. Serialized backups ready in .CSV, .JSON, .TXT, and .BIN formats.'
+      }
+    };
+
+    function inspectPipelineStep(stepNum) {
+      document.querySelectorAll('.pipe-node').forEach(n => n.classList.remove('pipeline-active'));
+      const el = document.getElementById(`pipe-step-${stepNum}`);
+      if (el) el.classList.add('pipeline-active');
+      const info = PIPELINE_STEPS[stepNum];
+      document.getElementById('pipe-trace-step').textContent = info.label;
+      document.getElementById('pipe-trace-output').textContent = info.text;
+      document.getElementById('sim-status-pill').textContent = `Viewing Step ${stepNum} of 5`;
+    }
+
+    function runPipelineSimulation() {
+      switchTab('visualizer');
+      if (simTimer) clearInterval(simTimer);
+      let current = 1;
+      inspectPipelineStep(current);
+      document.getElementById('sim-status-pill').textContent = 'Simulating Live Flow...';
+      simTimer = setInterval(() => {
+        current++;
+        if (current > 5) {
+          clearInterval(simTimer);
+          document.getElementById('sim-status-pill').textContent = 'Simulation Complete ✓';
+          showToast('Workflow Simulation Complete', 'Traced farm record from ingestion to 4-format export.', 'success');
+          return;
+        }
+        inspectPipelineStep(current);
+      }, 1100);
+    }
+
+    // =========================================================================
+    // 6. DASHBOARD & OVERVIEW RENDERERS
+    // =========================================================================
+    function buildMandiRankMap() {
+      const map = new Map();
+      state.mandis.forEach(m => {
+        const netPrice = m.modalPrice - m.transportCost;
+        if (!map.has(m.cropName)) map.set(m.cropName, []);
+        map.get(m.cropName).push({ ...m, netPrice });
+      });
+      map.forEach(list => list.sort((a, b) => b.netPrice - a.netPrice));
+      return map;
+    }
+
+    function renderDashboard() {
+      const totalFarmers = state.farmers.length;
+      const totalAcres = state.farmers.reduce((s, f) => s + Number(f.areaAcres), 0);
+      const totalProd = state.farmers.reduce((s, f) => s + Number(f.productionQtl), 0);
+      const avgYield = totalAcres > 0 ? totalProd / totalAcres : 0;
+
+      let topMandi = { mandiName: 'N/A', modalPrice: 0, cropName: '' };
+      state.mandis.forEach(m => { if (m.modalPrice > topMandi.modalPrice) topMandi = m; });
+
+      document.getElementById('dash-kpi-farmers').textContent = totalFarmers;
+      document.getElementById('dash-kpi-area').textContent = `${totalAcres.toFixed(1)} Acres`;
+      document.getElementById('dash-kpi-area-ha').textContent = `${(totalAcres * 0.404686).toFixed(2)} Hectares`;
+      document.getElementById('dash-kpi-production').textContent = `${totalProd.toLocaleString('en-IN')} Qtl`;
+      document.getElementById('dash-kpi-production-ton').textContent = `${(totalProd / 10).toFixed(2)} Metric Tonnes`;
+      document.getElementById('dash-kpi-yield').textContent = `${avgYield.toFixed(1)} Qtl/Ac`;
+      document.getElementById('dash-kpi-top-mandi').textContent = topMandi.mandiName;
+      document.getElementById('dash-kpi-top-price').textContent = `₹${topMandi.modalPrice.toLocaleString('en-IN')} / Qtl (${topMandi.cropName.split('(')[0].trim()})`;
+
+      // Crop-wise Bar Chart
+      const cropMap = {};
+      state.farmers.forEach(f => {
+        if (!cropMap[f.cropName]) cropMap[f.cropName] = { prod: 0, area: 0 };
+        cropMap[f.cropName].prod += Number(f.productionQtl);
+        cropMap[f.cropName].area += Number(f.areaAcres);
+      });
+      const labels = Object.keys(cropMap).map(c => c.split('(')[0].trim());
+      const prods = Object.values(cropMap).map(v => v.prod);
+      const yields = Object.values(cropMap).map(v => Number((v.prod / v.area).toFixed(1)));
+
+      if (charts.dashCrop) charts.dashCrop.destroy();
+      charts.dashCrop = new Chart(document.getElementById('dash-chart-crop-yield'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Production (Quintals)', data: prods, backgroundColor: '#2d704a', borderRadius: 8, yAxisID: 'y' },
+            { label: 'Yield (Qtl / Acre)', data: yields, backgroundColor: '#eb951b', borderRadius: 8, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left', grid: { color: '#f1f5f9' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // Seasonal Output Doughnut
+      const sTotals = { Kharif: 0, Rabi: 0, Zaid: 0 };
+      state.farmers.forEach(f => { sTotals[f.season] = (sTotals[f.season] || 0) + Number(f.productionQtl); });
+
+      if (charts.dashSeason) charts.dashSeason.destroy();
+      charts.dashSeason = new Chart(document.getElementById('dash-chart-season-share'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Kharif', 'Rabi', 'Zaid'],
+          datasets: [{ data: [sTotals.Kharif, sTotals.Rabi, sTotals.Zaid], backgroundColor: ['#2d704a', '#eb951b', '#0284c7'], borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '64%', plugins: { legend: { display: false } } }
+      });
+
+      document.getElementById('dash-season-legend-summary').innerHTML = `
+        <div class="bg-agri-50 p-2 rounded-xl"><span class="font-bold text-agri-800 block">Kharif</span><span class="text-slate-600">${sTotals.Kharif} Qtl</span></div>
+        <div class="bg-harvest-50 p-2 rounded-xl"><span class="font-bold text-harvest-800 block">Rabi</span><span class="text-slate-600">${sTotals.Rabi} Qtl</span></div>
+        <div class="bg-sky-50 p-2 rounded-xl"><span class="font-bold text-sky-800 block">Zaid</span><span class="text-slate-600">${sTotals.Zaid} Qtl</span></div>
+      `;
+
+      // Rainfall vs Production Line Chart
+      if (charts.dashWeather) charts.dashWeather.destroy();
+      charts.dashWeather = new Chart(document.getElementById('dash-chart-weather-trend'), {
+        type: 'line',
+        data: {
+          labels: state.weather.map(w => w.month),
+          datasets: [
+            { label: 'Rainfall (mm)', data: state.weather.map(w => w.rainfall), borderColor: '#0284c7', backgroundColor: 'rgba(2, 132, 199, 0.12)', fill: true, tension: 0.35 },
+            { label: 'Production (Qtl)', data: state.weather.map(w => w.productionQtl), borderColor: '#2d704a', backgroundColor: 'rgba(45, 112, 74, 0.12)', fill: true, tension: 0.35 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { grid: { color: '#f1f5f9' } } } }
+      });
+
+      // Best Market Opportunities
+      const mandiMap = buildMandiRankMap();
+      document.getElementById('dash-opportunities').innerHTML = state.inventory.slice(0, 3).map(inv => {
+        const best = (mandiMap.get(inv.cropName) || [])[0];
+        if (!best) return '';
+        const est = best.netPrice * inv.stockQtl;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs sm:text-sm text-slate-900">${inv.cropName}</span>
+                <span class="px-2 py-0.5 rounded bg-agri-100 text-agri-800 text-[10px] font-semibold">${inv.stockQtl} Qtl Stock</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Best Mandi: <strong class="text-slate-700">${best.mandiName}</strong> (Net ₹${best.netPrice}/Qtl)</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-xs font-extrabold text-emerald-700 block">₹${est.toLocaleString('en-IN')}</span>
+              <span class="text-[10px] text-slate-400">Est. Realization</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOverview() {
+      const totalAcres = state.farmers.reduce((s, f) => s + Number(f.areaAcres), 0);
+      const totalProd = state.farmers.reduce((s, f) => s + Number(f.productionQtl), 0);
+      const avgYield = totalAcres > 0 ? totalProd / totalAcres : 0;
+
+      document.getElementById('kpi-farmers').textContent = state.farmers.length;
+      document.getElementById('kpi-acres').textContent = `${totalAcres.toFixed(1)} Ac`;
+      document.getElementById('kpi-prod').textContent = `${totalProd.toLocaleString('en-IN')} Qtl`;
+      document.getElementById('kpi-yield').textContent = `${avgYield.toFixed(1)} Qtl/Ac`;
+
+      const cropAgg = {};
+      state.farmers.forEach(f => {
+        if (!cropAgg[f.cropName]) cropAgg[f.cropName] = { p: 0, a: 0 };
+        cropAgg[f.cropName].p += Number(f.productionQtl);
+        cropAgg[f.cropName].a += Number(f.areaAcres);
+      });
+      const labels = Object.keys(cropAgg).map(c => c.split('(')[0].trim());
+      const prods = Object.values(cropAgg).map(v => v.p);
+      const yields = Object.values(cropAgg).map(v => Number((v.p / v.a).toFixed(1)));
+
+      if (charts.overviewCrop) charts.overviewCrop.destroy();
+      charts.overviewCrop = new Chart(document.getElementById('chart-overview-crop'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Production (Qtl)', data: prods, backgroundColor: '#2d704a', borderRadius: 8, yAxisID: 'y' },
+            { label: 'Yield (Qtl/Acre)', data: yields, backgroundColor: '#eb951b', borderRadius: 8, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left', grid: { color: '#f1f5f9' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      const seasons = { Kharif: 0, Rabi: 0, Zaid: 0 };
+      state.farmers.forEach(f => { seasons[f.season] = (seasons[f.season] || 0) + Number(f.productionQtl); });
+
+      if (charts.overviewSeason) charts.overviewSeason.destroy();
+      charts.overviewSeason = new Chart(document.getElementById('chart-overview-season'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Kharif', 'Rabi', 'Zaid'],
+          datasets: [{ data: [seasons.Kharif, seasons.Rabi, seasons.Zaid], backgroundColor: ['#2d704a', '#eb951b', '#0284c7'], borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // =========================================================================
+    // 7. MODULE 1: FARMERS, LAND & CROPS
+    // =========================================================================
+    function autofillFarmer() {
+      const n = String(state.farmers.length + 1).padStart(3, '0');
+      document.getElementById('f-id').value = `FRM-2026-${n}`;
+      document.getElementById('f-name').value = 'Prakash Hegde';
+      document.getElementById('f-phone').value = '9845098765';
+      document.getElementById('f-village').value = 'Mulbagal, Karnataka';
+      document.getElementById('f-survey').value = `SRV-${115 + state.farmers.length}/2A`;
+      document.getElementById('f-area').value = '4.5';
+      document.getElementById('f-soil').value = 'Red Loamy';
+      document.getElementById('f-crop-code').value = `CRP-KRF-${100 + state.farmers.length + 1}`;
+      document.getElementById('f-crop-name').value = 'Maize (Hybrid)';
+      document.getElementById('f-season').value = 'Kharif';
+      document.getElementById('f-prod').value = '115';
+      showToast('Sample Filled', 'Valid regex-ready farmer record populated.', 'info');
+    }
+
+    document.getElementById('farmer-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const farmerId = document.getElementById('f-id').value.trim();
+      const farmerName = document.getElementById('f-name').value.trim();
+      const phone = document.getElementById('f-phone').value.trim();
+      const village = document.getElementById('f-village').value.trim();
+      const surveyNo = document.getElementById('f-survey').value.trim();
+      const areaAcres = parseFloat(document.getElementById('f-area').value);
+      const soilType = document.getElementById('f-soil').value;
+      const cropCode = document.getElementById('f-crop-code').value.trim();
+      const cropName = document.getElementById('f-crop-name').value;
+      const season = document.getElementById('f-season').value;
+      const productionQtl = parseFloat(document.getElementById('f-prod').value);
+
+      if (!REGEX.farmerId.test(farmerId)) return showToast('Regex Blocked', 'Farmer ID must match FRM-YYYY-NNN (e.g., FRM-2026-007)', 'error');
+      if (!REGEX.name.test(farmerName)) return showToast('Validation Error', 'Enter a valid farmer name (letters only).', 'error');
+      if (!REGEX.phone.test(phone)) return showToast('Regex Blocked', 'Enter a valid 10-digit Indian mobile number.', 'error');
+      if (!REGEX.cropCode.test(cropCode)) return showToast('Regex Blocked', 'Crop Code must match CRP-(KRF|RBI|ZID)-NNN.', 'error');
+
+      state.farmers.unshift({ farmerId, farmerName, phone, village, surveyNo, areaAcres, soilType, cropCode, cropName, season, productionQtl });
+      const inv = state.inventory.find(i => i.cropName === cropName);
+      if (inv) {
+        inv.stockQtl += Math.round(productionQtl * 0.8);
+      } else {
+        state.inventory.push({
+          cropCode,
+          cropName,
+          warehouse: `${village.split(',')[0]} Godown`,
+          stockQtl: Math.round(productionQtl * 0.8),
+          status: 'Newly Harvested'
+        });
+      }
+
+      saveState();
+      refreshAllViews();
+      e.target.reset();
+      showToast('Record Saved', `${farmerName} (${farmerId}) passed Regex validation and was added.`, 'success');
+    });
+
+    function removeFarmerById(farmerId) {
+      const idx = state.farmers.findIndex(f => f.farmerId === farmerId);
+      if (idx === -1) return;
+      const removed = state.farmers.splice(idx, 1)[0];
+      saveState();
+      refreshAllViews();
+      showToast('Record Removed', `Deleted ${removed.farmerName} (${removed.farmerId}).`, 'info');
+    }
+
+    function renderFarmersTable() {
+      const q = (document.getElementById('farmer-search')?.value || '').toLowerCase();
+      const rows = state.farmers.filter(f =>
+        f.farmerId.toLowerCase().includes(q) || f.farmerName.toLowerCase().includes(q) ||
+        f.cropName.toLowerCase().includes(q) || f.village.toLowerCase().includes(q)
+      );
+      document.getElementById('farmers-tbody').innerHTML = rows.map(f => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-4"><span class="font-mono text-xs font-bold text-agri-800 bg-agri-50 px-2 py-0.5 rounded">${f.farmerId}</span><p class="font-bold text-slate-900 mt-1">${f.farmerName}</p></td>
+          <td class="py-3 px-4"><p class="font-mono text-xs">${f.phone}</p><p class="text-xs text-slate-500">${f.village}</p></td>
+          <td class="py-3 px-4"><p class="font-mono text-xs font-semibold">${f.surveyNo} • ${f.areaAcres} Ac</p><p class="text-xs text-slate-500">${f.soilType}</p></td>
+          <td class="py-3 px-4"><span class="font-mono text-[11px] text-slate-600">${f.cropCode}</span> <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-agri-100 text-agri-800">${f.season}</span><p class="font-semibold text-slate-900 mt-0.5">${f.cropName}</p></td>
+          <td class="py-3 px-4 text-right"><p class="font-bold text-slate-900">${f.productionQtl} Qtl</p><p class="text-xs font-bold text-emerald-700">${(f.productionQtl / f.areaAcres).toFixed(1)} Qtl/Ac</p></td>
+          <td class="py-3 px-4 text-center"><button onclick="removeFarmerById('${f.farmerId}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i class="fa-solid fa-trash-can"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. MODULE 2: WEATHER & SOIL MONITORING
+    // =========================================================================
+    document.getElementById('weather-form').addEventListener('submit', e => {
+      e.preventDefault();
+      state.weather.push({
+        month: document.getElementById('w-month').value.trim(),
+        season: document.getElementById('w-season').value,
+        rainfall: parseFloat(document.getElementById('w-rain').value),
+        temp: parseFloat(document.getElementById('w-temp').value),
+        ph: parseFloat(document.getElementById('w-ph').value),
+        moisture: parseFloat(document.getElementById('w-moist').value),
+        npk: document.getElementById('w-npk').value.trim(),
+        crop: document.getElementById('w-crop').value.trim(),
+        productionQtl: parseFloat(document.getElementById('w-prod').value)
+      });
+      saveState();
+      refreshAllViews();
+      e.target.reset();
+      showToast('Weather & Soil Logged', 'Added new environmental record to monitor.', 'success');
+    });
+
+    function renderWeatherView() {
+      const w = state.weather;
+      document.getElementById('weather-tbody').innerHTML = w.map(x => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-semibold">${x.month} <span class="ml-1 px-2 py-0.5 rounded bg-slate-100 text-[10px]">${x.season}</span></td>
+          <td class="py-3 px-4 font-mono text-sky-700 font-semibold">${x.rainfall} mm</td>
+          <td class="py-3 px-4 font-mono text-amber-700 font-semibold">${x.temp} °C</td>
+          <td class="py-3 px-4">pH <strong>${x.ph}</strong> • ${x.moisture}%</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-600">${x.npk}</td>
+          <td class="py-3 px-4">${x.crop}</td>
+          <td class="py-3 px-4 text-right font-bold text-emerald-700">${x.productionQtl} Qtl</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('w-stat-rain').textContent = `${(w.reduce((s, x) => s + x.rainfall, 0) / w.length).toFixed(1)} mm`;
+      document.getElementById('w-stat-temp').textContent = `${(w.reduce((s, x) => s + x.temp, 0) / w.length).toFixed(1)} °C`;
+      document.getElementById('w-stat-ph').textContent = (w.reduce((s, x) => s + x.ph, 0) / w.length).toFixed(2);
+
+      if (charts.weather) charts.weather.destroy();
+      charts.weather = new Chart(document.getElementById('chart-weather-monitor'), {
+        type: 'bar',
+        data: {
+          labels: w.map(x => x.month),
+          datasets: [
+            { label: 'Rainfall (mm)', data: w.map(x => x.rainfall), backgroundColor: 'rgba(2,132,199,0.75)', borderRadius: 6, yAxisID: 'y' },
+            { label: 'Output (Qtl)', data: w.map(x => x.productionQtl), backgroundColor: 'rgba(45,112,74,0.85)', borderRadius: 6, yAxisID: 'y' },
+            { label: 'Temp (°C)', data: w.map(x => x.temp), type: 'line', borderColor: '#eb951b', backgroundColor: '#eb951b', borderWidth: 2.5, tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { position: 'left', grid: { color: '#f1f5f9' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, min: 10, max: 40 }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. MODULE 3: NUMPY & PANDAS ANALYTICS
+    // =========================================================================
+    function togglePythonDrawer() {
+      const d = document.getElementById('py-code-drawer');
+      const hidden = d.classList.contains('hidden');
+      d.classList.toggle('hidden');
+      document.getElementById('py-toggle-btn').querySelector('span').textContent = hidden ? 'Hide Python Code' : 'View Python Code';
+    }
+
+    function copyPythonSnippet() {
+      const ta = document.createElement('textarea');
+      ta.value = document.getElementById('py-code-text').textContent;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied', 'Python NumPy/Pandas script copied to clipboard.', 'success');
+    }
+
+    function pearson(x, y) {
+      const n = x.length;
+      if (n < 2) return 0;
+      const mx = x.reduce((a, b) => a + b, 0) / n;
+      const my = y.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx2 = 0, dy2 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = x[i] - mx, dy = y[i] - my;
+        num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+      }
+      const den = Math.sqrt(dx2 * dy2);
+      return den === 0 ? 0 : num / den;
+    }
+
+    function renderAnalyticsView() {
+      const yields = state.farmers.map(f => f.productionQtl / f.areaAcres).sort((a, b) => a - b);
+      const n = yields.length || 1;
+      const mean = yields.reduce((a, b) => a + b, 0) / n;
+      const median = n % 2 === 0 ? (yields[n / 2 - 1] + yields[n / 2]) / 2 : yields[Math.floor(n / 2)] || 0;
+      const variance = yields.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / (n > 1 ? n - 1 : 1);
+      const std = Math.sqrt(variance);
+
+      const cards = [
+        { k: 'np.mean()', v: mean.toFixed(2), u: 'Qtl/Ac', c: 'bg-agri-50 text-agri-800' },
+        { k: 'np.median()', v: median.toFixed(2), u: 'Qtl/Ac', c: 'bg-emerald-50 text-emerald-800' },
+        { k: 'np.std()', v: std.toFixed(2), u: 'Spread', c: 'bg-amber-50 text-amber-800' },
+        { k: 'np.var()', v: variance.toFixed(1), u: 'Variance', c: 'bg-indigo-50 text-indigo-800' },
+        { k: 'np.min()', v: (yields[0] || 0).toFixed(1), u: 'Min Yield', c: 'bg-slate-100 text-slate-800' },
+        { k: 'np.max()', v: (yields[yields.length - 1] || 0).toFixed(1), u: 'Max Yield', c: 'bg-sky-50 text-sky-800' }
+      ];
+      document.getElementById('numpy-cards').innerHTML = cards.map(c => `
+        <div class="p-3.5 rounded-xl border border-slate-200/70 ${c.c}">
+          <span class="text-[11px] font-mono font-bold block opacity-80">${c.k}</span>
+          <span class="text-xl font-extrabold block mt-1">${c.v}</span>
+          <span class="text-[10px] opacity-75">${c.u}</span>
+        </div>
+      `).join('');
+
+      const grp = {};
+      state.farmers.forEach(f => {
+        if (!grp[f.cropName]) grp[f.cropName] = { a: 0, p: 0 };
+        grp[f.cropName].a += f.areaAcres;
+        grp[f.cropName].p += f.productionQtl;
+      });
+      document.getElementById('pandas-groupby-tbody').innerHTML = Object.entries(grp).map(([crop, d]) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-sans font-semibold text-slate-800">${crop}</td>
+          <td class="py-2.5 px-3 text-right">${d.a.toFixed(1)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-agri-800">${d.p}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${(d.p / d.a).toFixed(1)}</td>
+        </tr>
+      `).join('');
+
+      const cols = [
+        { k: 'rainfall', l: 'Rain_mm' },
+        { k: 'temp', l: 'Temp_C' },
+        { k: 'ph', l: 'Soil_pH' },
+        { k: 'productionQtl', l: 'Output' }
+      ];
+      let html = '<thead><tr class="bg-slate-100"><th class="p-2 border border-slate-200">Metric</th>' + cols.map(c => `<th class="p-2 border border-slate-200">${c.l}</th>`).join('') + '</tr></thead><tbody>';
+      cols.forEach(r => {
+        html += `<tr><td class="p-2 border border-slate-200 font-bold bg-slate-50 text-left">${r.l}</td>`;
+        cols.forEach(c => {
+          const val = pearson(state.weather.map(i => i[r.k]), state.weather.map(i => i[c.k]));
+          const bg = val > 0.6 ? 'bg-emerald-100 text-emerald-900 font-bold' : val < -0.4 ? 'bg-rose-100 text-rose-900 font-bold' : 'bg-white';
+          html += `<td class="p-2 border border-slate-200 ${bg}">${val.toFixed(2)}</td>`;
+        });
+        html += '</tr>';
+      });
+      document.getElementById('corr-matrix-table').innerHTML = html + '</tbody>';
+      const rVal = pearson(state.weather.map(i => i.rainfall), state.weather.map(i => i.productionQtl));
+      document.getElementById('corr-insight-box').innerHTML = `<strong>Key Finding:</strong> Rainfall vs. Output Pearson <code>r = ${rVal.toFixed(2)}</code>. Drip-irrigated Rabi/Zaid vegetables (Onion & Tomato) achieve top tonnage even in dry months.`;
+    }
+
+    // =========================================================================
+    // 10. MODULE 4: INVENTORY HASHMAP, MANDI QUEUE & PUBLIC FEEDS
+    // =========================================================================
+    function runHashMapLookup() {
+      const code = document.getElementById('hashmap-lookup-select').value;
+      const invMap = new Map(state.inventory.map(i => [i.cropCode, i]));
+      const item = invMap.get(code);
+      const mandiMap = buildMandiRankMap();
+      const best = item ? (mandiMap.get(item.cropName) || [])[0] : null;
+      document.getElementById('hashmap-lookup-result').innerHTML = item
+        ? `O(1) HIT → <strong>${item.stockQtl} Qtl</strong> @ ${item.warehouse} | Best: <span class="text-harvest-300">${best ? best.mandiName + ' (₹' + best.netPrice + ')' : 'N/A'}</span>`
+        : 'Key not found';
+    }
+
+    document.getElementById('mandi-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const mandiCode = document.getElementById('m-code').value.trim();
+      if (!REGEX.marketCode.test(mandiCode)) return showToast('Regex Error', 'Mandi Code must match MND-XX-NNN (e.g., MND-KA-109)', 'error');
+      state.mandis.push({
+        mandiCode,
+        mandiName: document.getElementById('m-name').value.trim(),
+        cropName: document.getElementById('m-crop').value,
+        modalPrice: parseFloat(document.getElementById('m-price').value),
+        transportCost: parseFloat(document.getElementById('m-trans').value)
+      });
+      saveState();
+      refreshAllViews();
+      e.target.reset();
+      showToast('Mandi Ranked', 'Added new Mandi rate and updated Priority Queue.', 'success');
+    });
+
+    function renderMarketView() {
+      const sel = document.getElementById('hashmap-lookup-select');
+      const prevKey = sel.value;
+      sel.innerHTML = state.inventory.map(i => `<option value="${i.cropCode}" ${i.cropCode === prevKey ? 'selected' : ''}>${i.cropCode} (${i.cropName.split('(')[0].trim()})</option>`).join('');
+      runHashMapLookup();
+
+      const rankMap = buildMandiRankMap();
+
+      // Warehouse Inventory Table
+      document.getElementById('inventory-tbody').innerHTML = state.inventory.map(inv => {
+        const best = (rankMap.get(inv.cropName) || [])[0];
+        const estVal = best ? best.netPrice * inv.stockQtl : 0;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4"><span class="font-mono text-[11px] text-slate-500 block">${inv.cropCode}</span><span class="font-bold text-slate-900">${inv.cropName}</span></td>
+            <td class="py-3 px-4"><p class="text-xs font-medium text-slate-800">${inv.warehouse}</p><span class="inline-block mt-0.5 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">${inv.status || 'Stored'}</span></td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">${inv.stockQtl} Qtl</td>
+            <td class="py-3 px-4">${best ? `<span class="font-semibold text-agri-800 block">${best.mandiName}</span><span class="text-[11px] text-slate-500">Net ₹${best.netPrice}/Qtl</span>` : 'N/A'}</td>
+            <td class="py-3 px-4 text-right font-extrabold text-emerald-700">₹${estVal.toLocaleString('en-IN')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const filter = document.getElementById('mandi-filter');
+      const curF = filter.value;
+      const crops = [...new Set(state.mandis.map(m => m.cropName))];
+      filter.innerHTML = '<option value="ALL">All Commodities</option>' + crops.map(c => `<option value="${c}" ${c === curF ? 'selected' : ''}>${c}</option>`).join('');
+
+      const rows = state.mandis
+        .map(m => ({ ...m, netPrice: m.modalPrice - m.transportCost }))
+        .filter(m => filter.value === 'ALL' || m.cropName === filter.value)
+        .sort((a, b) => b.netPrice - a.netPrice);
+
+      document.getElementById('mandi-tbody').innerHTML = rows.map(r => {
+        const best = (rankMap.get(r.cropName) || [])[0];
+        const isBest = best && best.mandiCode === r.mandiCode && best.netPrice === r.netPrice;
+        return `
+          <tr class="hover:bg-slate-50 ${isBest ? 'bg-emerald-50/50' : ''}">
+            <td class="py-3 px-4"><span class="font-mono text-[11px] font-bold text-slate-500">${r.mandiCode}</span><p class="font-bold text-slate-900">${r.mandiName}</p></td>
+            <td class="py-3 px-4">${r.cropName}</td>
+            <td class="py-3 px-4 text-right font-mono">₹${r.modalPrice.toLocaleString('en-IN')}</td>
+            <td class="py-3 px-4 text-right font-mono text-rose-600">-₹${r.transportCost}</td>
+            <td class="py-3 px-4 text-right font-mono font-extrabold text-slate-900">₹${r.netPrice.toLocaleString('en-IN')}</td>
+            <td class="py-3 px-4 text-center">${isBest ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">★ BEST SELL</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px]">STANDARD</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('portal-feeds-list').innerHTML = state.feeds.map((f, i) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-agri-100 text-agri-800 text-[10px] font-bold">${f.category}</span>
+            <span class="text-xs font-mono text-slate-500 ml-2">${f.source}</span>
+            <h5 class="font-bold text-sm text-slate-900 mt-1">${f.title}</h5>
+            <p class="text-xs text-slate-600">${f.detail}</p>
+          </div>
+          <div class="shrink-0">
+            ${f.payload
+              ? (f.imported ? '<span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i>Merged</span>'
+                : `<button onclick="mergePortalFeed(${i})" class="px-3.5 py-2 rounded-xl bg-harvest-600 hover:bg-harvest-700 text-white text-xs font-bold transition">Merge to System</button>`)
+              : '<span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs">Advisory</span>'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function fetchLivePortalFeed() {
+      state.feeds.unshift({
+        source: 'e-NAM Live Feed',
+        category: 'Market Price',
+        title: 'Kolar APMC — Tomato (Hybrid) Fresh Auction Rate',
+        detail: 'Modal: ₹2,460/Qtl | Transport: ₹50/Qtl | Net: ₹2,410/Qtl',
+        imported: false,
+        payload: { mandiCode: 'MND-KA-105', mandiName: 'Kolar APMC', cropName: 'Tomato (Hybrid)', modalPrice: 2460, transportCost: 50 }
+      });
+      saveState();
+      renderMarketView();
+      showToast('Public Feed Synced', 'Fetched latest permitted e-NAM Mandi auction price.', 'success');
+    }
+
+    function mergePortalFeed(idx) {
+      const f = state.feeds[idx];
+      if (!f || !f.payload || f.imported) return;
+      if (f.category === 'Market Price') state.mandis.push(f.payload);
+      if (f.category === 'Weather Update') state.weather.push(f.payload);
+      f.imported = true;
+      saveState();
+      refreshAllViews();
+      showToast('Merged', `Imported data from ${f.source} into live tables.`, 'success');
+    }
+
+    // =========================================================================
+    // 11. MODULE 5: REGEX SANDBOX, REPORTS & 4-FORMAT FILES
+    // =========================================================================
+    function testRegexLive() {
+      const key = document.getElementById('rx-select').value;
+      const val = document.getElementById('rx-input').value.trim();
+      const ok = REGEX[key].test(val);
+      const box = document.getElementById('rx-result');
+      box.className = ok
+        ? 'px-4 py-2.5 rounded-xl border border-emerald-700 bg-emerald-950 text-emerald-300 text-xs font-mono font-bold flex items-center justify-between'
+        : 'px-4 py-2.5 rounded-xl border border-rose-700 bg-rose-950 text-rose-300 text-xs font-mono font-bold flex items-center justify-between';
+      box.innerHTML = ok
+        ? '<span><i class="fa-solid fa-circle-check mr-1.5"></i>VALID FORMAT</span><span>PASS</span>'
+        : '<span><i class="fa-solid fa-circle-xmark mr-1.5"></i>INVALID FORMAT</span><span>BLOCKED</span>';
+    }
+
+    function setReportTab(type) {
+      activeReport = type;
+      document.querySelectorAll('.rtab-btn').forEach(b => b.className = 'rtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition');
+      document.getElementById(`rtab-${type}`).className = 'rtab-btn px-4 py-2 rounded-xl text-xs font-bold bg-agri-700 text-white transition';
+      renderReportView();
+    }
+
+    function renderReportView() {
+      const box = document.getElementById('report-display');
+      const rankMap = buildMandiRankMap();
+
+      if (activeReport === 'crop') {
+        const agg = {};
+        state.farmers.forEach(f => {
+          if (!agg[f.cropName]) agg[f.cropName] = { n: 0, a: 0, p: 0 };
+          agg[f.cropName].n++; agg[f.cropName].a += f.areaAcres; agg[f.cropName].p += f.productionQtl;
+        });
+        box.innerHTML = `
+          <h4 class="font-bold text-sm text-slate-900 mb-3">1. CROP-WISE PERFORMANCE & ESTIMATED REVENUE REPORT</h4>
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead><tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600"><th class="p-3">Crop</th><th class="p-3 text-right">Acres</th><th class="p-3 text-right">Output (Qtl)</th><th class="p-3 text-right">Yield/Ac</th><th class="p-3 text-right">Est. Revenue</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">${Object.entries(agg).map(([c, d]) => {
+                const best = (rankMap.get(c) || [])[0];
+                const rev = d.p * (best ? best.netPrice : 2500);
+                return `<tr><td class="p-3 font-bold">${c}</td><td class="p-3 text-right font-mono">${d.a.toFixed(1)}</td><td class="p-3 text-right font-mono font-bold">${d.p}</td><td class="p-3 text-right font-mono text-agri-700 font-bold">${(d.p/d.a).toFixed(1)}</td><td class="p-3 text-right font-mono font-bold text-emerald-700">₹${rev.toLocaleString('en-IN')}</td></tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>`;
+      } else if (activeReport === 'season') {
+        box.innerHTML = `
+          <h4 class="font-bold text-sm text-slate-900 mb-3">2. SEASON-WISE PRODUCTION & RAINFALL REPORT</h4>
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead><tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600"><th class="p-3">Season</th><th class="p-3 text-right">Total Acres</th><th class="p-3 text-right">Total Output</th><th class="p-3 text-right">Avg Rainfall</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">${['Kharif', 'Rabi', 'Zaid'].map(s => {
+                const sf = state.farmers.filter(f => f.season === s);
+                const sw = state.weather.filter(w => w.season === s);
+                const a = sf.reduce((x, f) => x + f.areaAcres, 0);
+                const p = sf.reduce((x, f) => x + f.productionQtl, 0);
+                const r = sw.length ? (sw.reduce((x, w) => x + w.rainfall, 0) / sw.length).toFixed(1) + ' mm' : 'N/A';
+                return `<tr><td class="p-3 font-bold">${s}</td><td class="p-3 text-right font-mono">${a.toFixed(1)}</td><td class="p-3 text-right font-mono font-bold">${p} Qtl</td><td class="p-3 text-right font-mono text-sky-700 font-semibold">${r}</td></tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <h4 class="font-bold text-sm text-slate-900 mb-3">3. MARKET-WISE (APMC MANDI) NET REALIZATION REPORT</h4>
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead><tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600"><th class="p-3">Code</th><th class="p-3">Mandi</th><th class="p-3">Crop</th><th class="p-3 text-right">Modal</th><th class="p-3 text-right">Transport</th><th class="p-3 text-right">Net Price</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">${state.mandis.map(m => `<tr><td class="p-3 font-mono text-xs">${m.mandiCode}</td><td class="p-3 font-bold">${m.mandiName}</td><td class="p-3">${m.cropName}</td><td class="p-3 text-right font-mono">₹${m.modalPrice}</td><td class="p-3 text-right font-mono text-rose-600">₹${m.transportCost}</td><td class="p-3 text-right font-mono font-bold text-emerald-700">₹${m.modalPrice - m.transportCost}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    // 4-Format Generators
+    function getCSV() {
+      const head = 'Farmer_ID,Farmer_Name,Phone,Village,Area_Acres,Soil,Crop_Code,Crop_Name,Season,Output_Qtl,Yield_Per_Acre';
+      return [head, ...state.farmers.map(f => `${f.farmerId},"${f.farmerName}",${f.phone},"${f.village}",${f.areaAcres},"${f.soilType}",${f.cropCode},"${f.cropName}",${f.season},${f.productionQtl},${(f.productionQtl/f.areaAcres).toFixed(2)}`)].join('\n');
+    }
+
+    function getJSON() {
+      return JSON.stringify({ system: 'Smart Agriculture & Crop Market Intelligence', exportedAt: new Date().toISOString(), ...state }, null, 2);
+    }
+
+    function getTXT() {
+      let t = '=== SMART AGRICULTURE & CROP MARKET INTELLIGENCE LEDGER ===\n\n';
+      state.farmers.forEach(f => { t += `${f.farmerId} | ${f.farmerName} | ${f.cropName} (${f.season}) | ${f.areaAcres} Ac -> ${f.productionQtl} Qtl\n`; });
+      t += '\n=== APMC MANDI NET PRICES ===\n';
+      state.mandis.forEach(m => { t += `${m.mandiCode} | ${m.mandiName} | ${m.cropName} => Net Rs.${m.modalPrice - m.transportCost}/Qtl\n`; });
+      return t;
+    }
+
+    function getBIN() {
+      const enc = new TextEncoder();
+      const hdr = enc.encode('AGRI2026');
+      const body = enc.encode(JSON.stringify(state));
+      const buf = new Uint8Array(hdr.length + 4 + body.length);
+      buf.set(hdr, 0);
+      new DataView(buf.buffer).setUint32(hdr.length, body.length, false);
+      buf.set(body, hdr.length + 4);
+      return buf;
+    }
+
+    function hexDump(u8) {
+      const s = u8.slice(0, 192);
+      let out = 'OFFSET   HEX BYTES                                         ASCII\n-----------------------------------------------------------------------\n';
+      for (let i = 0; i < s.length; i += 16) {
+        const c = s.slice(i, i + 16);
+        out += i.toString(16).padStart(6, '0').toUpperCase() + '   ' +
+          Array.from(c).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ').padEnd(48, ' ') + '  ' +
+          Array.from(c).map(b => b >= 32 && b <= 126 ? String.fromCharCode(b) : '.').join('') + '\n';
+      }
+      if (u8.length > 192) out += `\n... [${u8.length - 192} additional binary bytes included in .bin download] ...`;
+      return out;
+    }
+
+    function previewFormat(fmt) {
+      const title = document.getElementById('file-preview-title');
+      const size = document.getElementById('file-preview-size');
+      const body = document.getElementById('file-preview-body');
+      if (fmt === 'csv') { const d = getCSV(); title.textContent = 'LIVE FILE INSPECTOR — CSV (.csv)'; size.textContent = `${new Blob([d]).size} Bytes`; body.textContent = d; }
+      if (fmt === 'json') { const d = getJSON(); title.textContent = 'LIVE FILE INSPECTOR — JSON (.json)'; size.textContent = `${new Blob([d]).size} Bytes`; body.textContent = d; }
+      if (fmt === 'txt') { const d = getTXT(); title.textContent = 'LIVE FILE INSPECTOR — PLAIN TEXT (.txt)'; size.textContent = `${new Blob([d]).size} Bytes`; body.textContent = d; }
+      if (fmt === 'bin') { const b = getBIN(); title.textContent = 'LIVE FILE INSPECTOR — BINARY HEX DUMP (.bin)'; size.textContent = `${b.byteLength} Bytes (Uint8Array)`; body.textContent = hexDump(b); }
+    }
+
+    function downloadFormat(fmt) {
+      let blob, name;
+      if (fmt === 'csv') { blob = new Blob([getCSV()], { type: 'text/csv' }); name = 'smart_agri_records.csv'; }
+      if (fmt === 'json') { blob = new Blob([getJSON()], { type: 'application/json' }); name = 'smart_agri_records.json'; }
+      if (fmt === 'txt') { blob = new Blob([getTXT()], { type: 'text/plain' }); name = 'smart_agri_ledger.txt'; }
+      if (fmt === 'bin') { blob = new Blob([getBIN()], { type: 'application/octet-stream' }); name = 'smart_agri_backup.bin'; }
+      previewFormat(fmt);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('File Exported', `Downloaded ${name} successfully.`, 'success');
+    }
+
+    // =========================================================================
+    // 12. PORTABLE BROWSER REDIRECT & CLEAN STANDALONE .HTML EXPORT
+    // =========================================================================
+    function buildStandaloneHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const toastBox = clone.querySelector('#toast-container');
+      if (toastBox) toastBox.innerHTML = '';
+
+      // Reset canvas inline styles so Chart.js initializes cleanly on reopening
+      clone.querySelectorAll('canvas').forEach(c => {
+        c.removeAttribute('style');
+        c.removeAttribute('width');
+        c.removeAttribute('height');
+      });
+
+      // Reset to Dashboard as initial view
+      clone.querySelectorAll('.tab-view').forEach(section => {
+        section.classList.toggle('hidden', section.id !== 'view-dashboard');
+      });
+
+      clone.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === 'dashboard';
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-agri-800 text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-agri-200 hover:bg-agri-900 hover:text-white transition-all';
+      });
+
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function openInBrowserTab() {
+      try {
+        const htmlContent = buildStandaloneHtml();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank');
+        if (win) {
+          showToast('Opened in Browser', 'Launched the complete app in a new standalone browser tab.', 'success');
+        } else {
+          showToast('Popup Blocked', 'Allow popups or click the .HTML button to download and double-click it.', 'info');
+        }
+      } catch (err) {
+        showToast('Redirect Unavailable', 'Use the .HTML download button to open this file directly in your browser.', 'error');
+      }
+    }
+
+    function downloadStandaloneApp() {
+      try {
+        const htmlContent = buildStandaloneHtml();
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'smart_agriculture_system.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('App Downloaded', 'Saved smart_agriculture_system.html — double-click it on any computer to run!', 'success');
+      } catch (err) {
+        showToast('Download Error', 'Could not package the standalone HTML file.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // 13. INITIALIZE ALL VIEWS
+    // =========================================================================
+    function refreshAllViews() {
+      renderDashboard();
+      renderOverview();
+      renderFarmersTable();
+      renderWeatherView();
+      renderAnalyticsView();
+      renderMarketView();
+      testRegexLive();
+      renderReportView();
+      previewFormat('json');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshAllViews();
+      inspectPipelineStep(1);
+    });
+  </script>
+</body>
+</html>
